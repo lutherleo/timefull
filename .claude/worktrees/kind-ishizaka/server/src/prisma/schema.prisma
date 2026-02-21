@@ -1,0 +1,116 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  avatarUrl    String?
+  googleId     String   @unique
+  accessToken  String?
+  refreshToken String?
+  createdAt    DateTime @default(now())
+
+  createdMeetings Meeting[]      @relation("Creator")
+  invitations     Invitation[]
+  availabilities  Availability[]
+  attendances     Attendance[]
+}
+
+model Meeting {
+  id          String        @id @default(cuid())
+  title       String
+  description String?
+  creatorId   String
+  creator     User          @relation("Creator", fields: [creatorId], references: [id])
+  scheduledAt DateTime?
+  durationMin Int?
+  status      MeetingStatus @default(POLLING)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  dateRanges     DateRange[]
+  invitations    Invitation[]
+  availabilities Availability[]
+  attendances    Attendance[]
+}
+
+enum MeetingStatus {
+  POLLING
+  SCHEDULED
+  COMPLETED
+}
+
+model DateRange {
+  id        String   @id @default(cuid())
+  meetingId String
+  meeting   Meeting  @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  startDate DateTime
+  endDate   DateTime
+  startHour Int
+  endHour   Int
+}
+
+model Availability {
+  id        String             @id @default(cuid())
+  userId    String
+  user      User               @relation(fields: [userId], references: [id])
+  meetingId String
+  meeting   Meeting            @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  slots     AvailabilitySlot[]
+
+  @@unique([userId, meetingId])
+}
+
+model AvailabilitySlot {
+  id             String       @id @default(cuid())
+  availabilityId String
+  availability   Availability @relation(fields: [availabilityId], references: [id], onDelete: Cascade)
+  slotStart      DateTime
+  slotEnd        DateTime
+}
+
+model Invitation {
+  id         String     @id @default(cuid())
+  meetingId  String
+  meeting    Meeting    @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  userId     String?
+  user       User?      @relation(fields: [userId], references: [id])
+  email      String
+  token      String     @unique @default(cuid())
+  rsvpStatus RSVPStatus @default(PENDING)
+  rsvpAt     DateTime?
+  createdAt  DateTime   @default(now())
+
+  @@unique([meetingId, email])
+}
+
+enum RSVPStatus {
+  PENDING
+  YES
+  NO
+}
+
+model Attendance {
+  id        String     @id @default(cuid())
+  meetingId String
+  meeting   Meeting    @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?      @relation(fields: [userId], references: [id])
+  email     String
+  rsvp      RSVPStatus
+  attended  Boolean?
+  markedAt  DateTime?
+  createdAt DateTime   @default(now())
+
+  @@unique([meetingId, email])
+}

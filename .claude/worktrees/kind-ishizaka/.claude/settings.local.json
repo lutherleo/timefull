@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install:*)",
+      "Bash(npx prisma generate:*)",
+      "Bash(npx tsc:*)",
+      "Bash(echo:*)",
+      "Bash(docker:*)",
+      "Bash(sudo apt-get update:*)",
+      "Bash(sudo apt-get install:*)",
+      "Bash(scoop install:*)",
+      "Bash(wsl -d Ubuntu -- sudo apt-get:*)",
+      "Bash(wsl:*)"
+    ]
+  }
+}
